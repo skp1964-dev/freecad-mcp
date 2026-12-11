@@ -90,6 +90,15 @@ else:
 
         def start(self):
             """Start the MCP socket server."""
+            # FreeCAD's Mod/ loader execs this file with separate globals and
+            # locals dicts (see _connect_quit_cleanup's note above), so the
+            # module-level imports at the top of this file are NOT visible from
+            # inside methods. Bind the ones this method uses locally, or the
+            # discovery-file write below dies with NameError on every launch.
+            import contextlib
+            import os
+            import sys
+
             if self.is_running:
                 FreeCAD.Console.PrintMessage("AI Service already running\n")
                 return True
